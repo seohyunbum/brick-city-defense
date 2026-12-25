@@ -688,6 +688,70 @@ if (deniedErrors.length) {
 }
 await denied.close();
 
+// ---------------------------------------------------------------- 폰 배치 계약
+// 손가락 조작·카드·알림이 서로 겹치거나 화면 밖으로 나가지 않는다(네 가지 화면 크기).
+const PHONES = [[732, 340], [860, 400], [360, 596], [412, 760]];
+const phoneContext = await browser.newContext({ viewport: { width: 732, height: 340 }, isMobile: true, hasTouch: true });
+const phone = await phoneContext.newPage();
+phone.on('console', (m) => { if (m.type() === 'error') errors.push('phone console: ' + m.text()); });
+phone.on('pageerror', (e) => errors.push('phone pageerror: ' + e.message));
+await phone.goto('file://' + resolve(root, 'index.html'));
+await phone.waitForFunction(() => !!window.LEGO_GAME, null, { timeout: 60000 });
+/** 보이는 것들 중 화면 밖(OUT)·손가락에 작음(SMALL)·겹침(×)을 돌려준다 */
+const layoutFaults = (selectors) => phone.evaluate((list) => {
+  const boxes = [];
+  for (const sel of list) {
+    document.querySelectorAll(sel).forEach((node, i) => {
+      const r = node.getBoundingClientRect();
+      if (r.width && r.height) boxes.push({ name: sel + '#' + i, press: node.matches('button, .slot'), r });
+    });
+  }
+  const out = [];
+  for (const { name, press, r } of boxes) {
+    if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push('OUT ' + name);
+    if (press && (r.width < 40 || r.height < 40)) out.push('SMALL ' + name);
+  }
+  boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => {
+    if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 &&
+        Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1) out.push(a.name + ' × ' + b.name);
+  }));
+  return { count: boxes.length, out };
+}, selectors);
+const eachPhone = async (label, selectors, atLeast) => {
+  for (const [width, height] of PHONES) {
+    await phone.setViewportSize({ width, height });
+    const found = await layoutFaults(selectors);
+    if (found.count < atLeast || found.out.length) {
+      throw new Error(`폰 배치 실패(${label} ${width}x${height}): ` + JSON.stringify(found));
+    }
+  }
+};
+await eachPhone('시작 화면', ['#start-screen h1', '.touch-help', '#start-btn'], 3);
+await phone.locator('#start-btn').tap();
+await phone.waitForFunction(() => document.querySelectorAll('.heart').length > 0, null, { timeout: 60000 });
+await phone.evaluate(() => {
+  // 가장 긴 안내 문구와 생물 말풍선까지 함께 떠 있는 가장 붐비는 순간으로 잰다
+  const g = window.LEGO_GAME;
+  const longest = window.LEGO.Creatures.SPECIES.slice().sort((a, b) => b.flavor.length - a.flavor.length)[0];
+  g.companions.hooks.onMeet(longest);
+  g.companions.prompt = () => '🤝 나사돌이에게 ⚙️ 기름 한 방울 주기 (브릭 10)';
+});
+await phone.waitForFunction(() => !document.getElementById('interact-prompt').classList.contains('hidden'), null, { timeout: 60000 });
+await eachPhone('플레이', ['#top-bar .panel', '#hearts', '#mana-wrap', '#toast', '#interact-prompt', '#crosshair',
+  '.slot', '#stick', '#touch-buttons button', '#touch-swap button'], 21);
+await phone.locator('#right-row .slot').nth(1).tap();
+await phone.locator('#left-row .slot').nth(1).tap();
+const picked = await phone.evaluate(() => {
+  const g = window.LEGO_GAME;
+  return { weapon: g.hands.currentWeapon().id, skill: g.hands.currentSkill().id, toast: document.getElementById('toast').textContent };
+});
+if (picked.weapon !== 'blaster' || picked.skill !== 'meteor') {
+  throw new Error('폰에서 카드를 눌러 무기·두루마리를 바꾸지 못했다: ' + JSON.stringify(picked));
+}
+await phone.screenshot({ path: resolve(outDir, '11-phone.png') });
+await phoneContext.close();
+console.log('폰 배치 확인:', JSON.stringify({ sizes: PHONES.length, ...picked }));
+
 await browser.close();
 
 console.log(hardwareProbe ? 'FPS(로컬 하드웨어 프로브):' : 'FPS(소프트웨어 렌더러 기준):', fps);

@@ -17,6 +17,8 @@
 <link rel="apple-touch-icon" sizes="192x192" href="./assets/icons/icon-192.png" />
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="stylesheet" href="./src/style.css" />
+<link rel="stylesheet" href="./src/touch.css" />
+<script src="./src/touch-mode.js"></script>
 </head>
 <body>
 <div id="app">
@@ -47,7 +49,7 @@
         <div class="value" id="score-value">0</div>
       </div>
       <div class="panel" id="dex-panel">
-        <div class="label">도감 (T)</div>
+        <div class="label">도감<span class="desk-only"> (T)</span></div>
         <div class="value" id="dex-value">0 / 36</div>
       </div>
       <div class="panel" id="combo-panel">
@@ -92,7 +94,17 @@
           <span class="brick blue">시</span><span class="brick green">티</span></h1>
       <p class="sub">브릭으로 지은 도시를 마음대로 돌아다녀 보자. 싸울지 지나칠지는 네가 고른다.</p>
 
-      <div class="hands-help">
+      <!-- 폰에서만 보이는 손가락 설명 (touch.css) -->
+      <ul class="touch-help touch-only">
+        <li><b>왼쪽 동그라미</b>걷기 · 끝까지 밀면 달리기</li>
+        <li><b>화면 끌기</b>둘러보기</li>
+        <li><b class="pic">✋</b>무기로 공격하기</li>
+        <li><b class="pic">📜</b>두루마리 마법 쓰기</li>
+        <li><b>그림 카드</b>눌러서 무기·마법 바꾸기</li>
+        <li><b class="pic">🤝 📖</b>친구 되기 · 도감 보기</li>
+      </ul>
+
+      <div class="hands-help desk-only">
         <div class="hand-card right">
           <h3>✋ 오른손 — 무기</h3>
           <ul>
@@ -113,7 +125,7 @@
         </div>
       </div>
 
-      <div class="keys">
+      <div class="keys desk-only">
         <span><b>W A S D</b> 이동</span>
         <span><b>Shift</b> 달리기</span>
         <span><b>마우스</b> 둘러보기</span>
@@ -123,7 +135,7 @@
       </div>
 
       <button id="start-btn">게임 시작</button>
-      <p class="tip"><b>📖 브릭 도감</b> — 도시에는 브릭 생물 36종이 산다. 가까이 가면 도감에 적히고,
+      <p class="tip desk-only"><b>📖 브릭 도감</b> — 도시에는 브릭 생물 36종이 산다. 가까이 가면 도감에 적히고,
         <b>F</b> 로 간식을 주면 친구가 되어 따라온다. 생물은 싸우는 상대가 아니다.
         <b>T</b> 로 도감을 열어 볼 수 있다.<br />
         스터드(노란 알맹이)를 주우면 마나가, 파란 알맹이는 총알과 폭탄이 채워진다.<br />
@@ -149,11 +161,12 @@
     <div class="sheet dex-sheet">
       <h2>📖 브릭 도감</h2>
       <p class="sub dex-count">만난 생물 0 / 36</p>
-      <p class="sub dex-help">도시를 돌아다니면 브릭 생물이 도감에 저절로 적힌다.
+      <p class="sub dex-help touch-only">생물 가까이에서 <b>🤝 친구</b>를 누르면 간식을 준다. 생물은 다치지 않는다.</p>
+      <p class="sub dex-help desk-only">도시를 돌아다니면 브릭 생물이 도감에 저절로 적힌다.
         가까이 가서 <b>F</b> 를 누르고 모은 브릭으로 간식을 주면 친구가 되어 따라온다.
         생물은 절대 다치지 않고, 너를 공격하지도 않는다.</p>
       <div class="dex-grid"></div>
-      <button id="dex-close-btn">닫기 (T)</button>
+      <button id="dex-close-btn">닫기<span class="desk-only"> (T)</span></button>
     </div>
   </div>
 
@@ -165,8 +178,6 @@
       <button id="btn-attack" class="tbtn big">✋</button>
     </div>
     <div id="touch-swap">
-      <button id="btn-swap-weapon" class="tbtn small">무기 ▸</button>
-      <button id="btn-swap-skill" class="tbtn small">두루마리 ▸</button>
       <button id="btn-friend" class="tbtn small">🤝 친구</button>
       <button id="btn-dex" class="tbtn small">📖 도감</button>
     </div>
@@ -190,6 +201,7 @@
 <script src="./src/postfx.js"></script>
 <script src="./src/fx.js"></script>
 <script src="./src/enemies.js"></script>
+<script src="./src/josa.js"></script>
 <script src="./src/creatures.js"></script>
 <script src="./src/creature-mesh.js"></script>
 <script src="./src/dex.js"></script>

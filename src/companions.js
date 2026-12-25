@@ -162,7 +162,7 @@
     }
     if (player.score < sp.cost) {
       if (this.hooks.onDeny) {
-        this.hooks.onDeny(sp.name + '는 ' + sp.treat + '를 좋아해\n브릭 ' + sp.cost + '개가 필요해');
+        this.hooks.onDeny(L.josa(sp.name, '은/는') + ' ' + L.josa(sp.treat, '을/를') + ' 좋아해\n브릭 ' + sp.cost + '개가 필요해');
       }
       return 'poor';
     }
@@ -179,11 +179,12 @@
     const c = this.nearest;
     if (!c || !c.alive) return null;
     const sp = c.sp;
+    const key = L.isTouch ? '🤝 ' : '🤝 F · ';      // 폰에서는 이 안내를 그대로 누른다
     if (this.dex.isFriend(sp.dex)) {
-      return this.follower === c ? ('💛 ' + sp.name + ' 와 함께 걷는 중') : ('🤝 F · ' + sp.name + ' 같이 가자');
+      return this.follower === c ? ('💛 ' + L.josa(sp.name, '과/와') + ' 함께 걷는 중') : (key + sp.name + ' 같이 가자');
     }
     if (player.score < sp.cost) return '🍪 ' + sp.name + ' · 브릭 ' + sp.cost + '개 모으면 친구가 된다';
-    return '🤝 F · ' + sp.name + ' 에게 ' + sp.treat + ' 주기 (브릭 ' + sp.cost + ')';
+    return key + sp.name + '에게 ' + sp.treat + ' 주기 (브릭 ' + sp.cost + ')';
   };
 
   // ------------------------------------------------------------------ 정원 유지

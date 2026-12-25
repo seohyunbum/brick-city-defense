@@ -1,0 +1,140 @@
+/* =========================================================================
+ * touch.css — 폰·태블릿 배치. 모든 규칙은 html.touch 아래에만 있다
+ * (touch-mode.js 가 붙인다). 마우스로 하는 컴퓨터 화면은 style.css 그대로다.
+ *
+ *   가로                                  세로
+ *   ┌ ❤️마나 ── 알림판 ── 친구·도감 ┐      ┌ 알림판                ┐
+ *   │            안내 카드           │      │ ❤️마나      친구·도감 │
+ *   │              ＋                │      │         ＋            │
+ *   └ 스틱 ── 두루마리·무기 ── 📜 ✋ ┘      │   두루마리 · 무기     │
+ *                                           └ 스틱           📜 ✋ ┘
+ *
+ * 겹침 검사는 scripts/smoke.mjs 의 "폰 배치" 단계가 한다.
+ * ========================================================================= */
+html:not(.touch) .touch-only { display: none; }
+html.touch .desk-only { display: none; }
+
+html.touch {
+  --card: min(50px, calc((100vw - 44px) / 6));   /* 카드 6장이 한 줄에 들어가는 크기 */
+  --pad-size: min(124px, 34vw);
+  --side: max(14px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --low: max(12px, env(safe-area-inset-bottom));
+  --high: max(8px, env(safe-area-inset-top));
+  --cards-low: var(--low);
+  -webkit-touch-callout: none;
+}
+html.touch #scene, html.touch #stick { touch-action: none; }
+html.touch button, html.touch .slot { touch-action: manipulation; }
+
+/* ------------------------------------------------------------- 걷기 · 공격 */
+html.touch #stick { left: var(--side); bottom: var(--low); width: var(--pad-size); height: var(--pad-size); }
+html.touch #touch-buttons { right: var(--side); bottom: calc(var(--low) + 4px); gap: 10px; }
+html.touch .tbtn { width: 70px; height: 70px; }
+html.touch .tbtn.big { width: 86px; height: 86px; }
+
+/* 친구 · 도감은 오른쪽 위로 */
+html.touch #touch-swap {
+  top: var(--high); right: var(--side); bottom: auto;
+  display: flex; gap: 6px;
+}
+html.touch .tbtn.small { width: 74px; height: 44px; padding: 0; font-size: 14px; }
+
+/* ------------------------------------------------------------- 두루마리 · 무기 카드
+ * 이름과 키 번호는 빼고 그림만 둔다. 누르면 그 카드를 든다(input.js). */
+html.touch .slot-title, html.touch .slot .key, html.touch .slot .name { display: none; }
+html.touch #left-slots { left: auto; right: calc(50% + 6px); bottom: var(--cards-low); }
+html.touch #right-slots { right: auto; left: calc(50% + 6px); bottom: var(--cards-low); }
+html.touch .slot-row { gap: 5px; }
+html.touch .slot {
+  width: var(--card); height: 50px; padding: 5px 0 0; border-radius: 11px; pointer-events: auto;
+}
+html.touch .slot .emoji { font-size: 21px; }
+html.touch .slot .meta { font-size: 11px; line-height: 13px; opacity: 0.95; white-space: nowrap; }
+html.touch .slot.active { transform: none; background: rgba(14, 24, 32, 0.92); border-width: 3px; padding-top: 4px; }
+
+/* ------------------------------------------------------------- 하트 · 마나 */
+html.touch #vitals { left: var(--side); top: var(--high); bottom: auto; }
+html.touch #hearts { gap: 2px; margin-bottom: 4px; }
+html.touch .heart { width: 20px; height: 20px; font-size: 16px; line-height: 20px; }
+html.touch #mana-wrap { width: 108px; height: 18px; }
+html.touch #mana-text { line-height: 14px; }
+
+/* ------------------------------------------------------------- 위쪽 알림판 */
+html.touch #top-bar {
+  top: var(--high); transform: none; justify-content: center; gap: 4px;
+  left: calc(var(--side) + 114px); right: calc(var(--side) + 160px);
+}
+html.touch #top-bar .panel {
+  min-width: 0; padding: 3px 7px 4px; border-width: 1px; border-radius: 10px; white-space: nowrap;
+}
+html.touch #top-bar .label { letter-spacing: 0; opacity: 0.85; }
+html.touch #top-bar .value { font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
+html.touch #combo-panel { display: none; }
+
+/* 구역의 주인 체력 · 안내 카드 — 조준점 위쪽에만 머문다 */
+html.touch #boss-bar { top: calc(var(--high) + 48px); width: min(300px, 56vw); }
+html.touch .boss-name { font-size: 13px; line-height: 16px; margin-bottom: 2px; }
+html.touch .boss-track { height: 10px; border-width: 1px; }
+html.touch #toast {
+  top: calc(var(--high) + 48px); left: 12px; right: 12px; margin: 0 auto;
+  width: fit-content; max-width: 440px; padding: 7px 14px; border-radius: 12px;
+  background: rgba(14, 24, 32, 0.86); border: 1px solid var(--stroke);
+  font-size: 14px; font-weight: 700; letter-spacing: 0; text-shadow: none;
+  word-break: keep-all; transform: translateY(-6px);
+}
+html.touch #toast.on { transform: none; }
+html.touch #boss-bar:not(.hidden) ~ #toast { top: calc(var(--high) + 80px); }
+
+/* 생물 곁에서 뜨는 말 — 눌러도 간식을 준다(input.js) */
+html.touch #interact-prompt {
+  bottom: calc(var(--cards-low) + 58px); left: 12px; right: 12px; margin: 0 auto;
+  width: fit-content; max-width: 330px; transform: none;
+  padding: 7px 14px; font-size: 14px; word-break: keep-all; pointer-events: auto;
+}
+
+/* ------------------------------------------------------------- 좁은 화면: 위쪽을 두 줄로 */
+@media (max-width: 620px) {
+  html.touch #top-bar { left: 8px; right: 8px; }
+  html.touch #vitals, html.touch #touch-swap { top: calc(var(--high) + 50px); }
+  html.touch #boss-bar { top: calc(var(--high) + 102px); width: min(300px, 80vw); }
+  html.touch #toast { top: calc(var(--high) + 102px); }
+  html.touch #boss-bar:not(.hidden) ~ #toast { top: calc(var(--high) + 134px); }
+}
+/* 세로로 들면 카드가 스틱·버튼 위로 올라간다 */
+@media (orientation: portrait) {
+  html.touch { --cards-low: calc(var(--low) + var(--pad-size) + 10px); }
+}
+/* 가로인데 폭이 모자라면 무기와 두루마리를 두 줄로 쌓는다 */
+@media (orientation: landscape) and (max-width: 710px) {
+  html.touch #left-slots { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(var(--low) + 55px); }
+  html.touch #right-slots { left: 50%; transform: translateX(-50%); }
+  html.touch #interact-prompt { bottom: calc(var(--low) + 111px); }
+}
+
+/* ------------------------------------------------------------- 시작 화면 */
+html.touch .screen { align-items: flex-start; padding: 8px; }   /* 넘쳐도 위가 잘리지 않게 */
+html.touch .sheet { margin: auto; padding: 14px 16px; border-width: 2px; }
+html.touch .screen button { font-family: inherit; font-size: 20px; font-weight: 800; line-height: 1; }
+html.touch #start-screen .sheet { width: min(640px, 100%); }
+html.touch .sheet h1 { font-size: 32px; margin: 0 0 8px; }
+html.touch .sheet .sub { font-size: 15px; line-height: 1.4; margin: 0 0 10px; word-break: keep-all; }
+html.touch #start-btn { display: block; width: 100%; max-width: 320px; min-height: 52px; margin: 12px auto 8px; padding: 0 20px; }
+html.touch .legal-note { margin-top: 12px; }
+.touch-help { display: grid; gap: 6px 14px; margin: 0; padding: 0; list-style: none; text-align: left; font-size: 15px; }
+.touch-help li { display: flex; align-items: center; gap: 8px; }
+.touch-help b {
+  flex: 0 0 104px; padding: 3px 0; border-radius: 8px; text-align: center; font-size: 14px;
+  background: var(--lego-yellow); color: var(--lego-dark);
+}
+.touch-help .pic { padding: 1px 0; font-size: 19px; line-height: 26px; }
+@media (orientation: landscape) {
+  html.touch .touch-help { grid-template-columns: 1fr 1fr; }
+}
+
+/* ------------------------------------------------------------- 브릭 도감 — 칸만 넘겨 본다 */
+html.touch .dex-sheet { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 10px 12px; }
+html.touch .dex-sheet h2 { font-size: 20px; margin: 0; }
+html.touch .dex-sheet .dex-count { font-size: 14px; margin: 2px 0 4px; }
+html.touch .dex-sheet .dex-help { font-size: 13px; margin: 0 0 6px; }
+html.touch .dex-grid { flex: 1 1 0; min-height: 0; max-height: none; grid-auto-rows: max-content; touch-action: pan-y; }
+html.touch #dex-close-btn { flex: none; align-self: center; min-width: 200px; min-height: 46px; margin: 8px 0 4px; padding: 0 20px; }

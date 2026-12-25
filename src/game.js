@@ -110,8 +110,8 @@
   Game.prototype._wire = function () {
     const self = this;
     const h = this.input.hooks;
-    h.selectWeapon = (i) => { if (self.state === 'playing') { self.hands.setWeapon(i); self.sfx.pop(); } };
-    h.selectSkill = (i) => { if (self.state === 'playing') { self.hands.setSkill(i); self.sfx.pop(); } };
+    h.selectWeapon = (i) => { if (self.state === 'playing') { self.hud.picked(self.hands.setWeapon(i)); self.sfx.pop(); } };
+    h.selectSkill = (i) => { if (self.state === 'playing') { self.hud.picked(self.hands.setSkill(i)); self.sfx.pop(); } };
     h.swapWeapon = (d) => { if (self.state === 'playing') { self.hands.nextWeapon(d); self.sfx.pop(); } };
     h.swapSkill = (d) => { if (self.state === 'playing') { self.hands.nextSkill(d); self.sfx.pop(); } };
     h.pause = (fromUnlock) => {
@@ -148,12 +148,12 @@
       if (self.state === 'playing' || self.state === 'pause') self.hud.showDex(self.dex.toggle());
     };
     this.companions.hooks.onMeet = (sp) => {
-      self.hud.toast('📖 #' + sp.dex + ' ' + sp.name + ' 을 도감에 적었다!\n' + sp.flavor, 2.6);
+      self.hud.toast('📖 #' + sp.dex + ' ' + L.josa(sp.name, '을/를') + ' 도감에 적었다!\n' + sp.flavor, 2.6);
       self.sfx.pickup();
     };
     this.companions.hooks.onFriend = (sp, fresh) => {
-      self.hud.toast(fresh ? ('💛 ' + sp.name + ' 와 친구가 됐다!\n같이 걸어 다닌다')
-        : ('💛 ' + sp.name + ' 가 다시 따라온다'), 2.4);
+      self.hud.toast(fresh ? ('💛 ' + L.josa(sp.name, '과/와') + ' 친구가 됐다!\n같이 걸어 다닌다')
+        : ('💛 ' + L.josa(sp.name, '이/가') + ' 다시 따라온다'), 2.4);
       self.sfx.pop();
     };
     this.companions.hooks.onDeny = (why) => self.hud.toast(why, 1.6);

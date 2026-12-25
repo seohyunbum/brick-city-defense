@@ -106,8 +106,7 @@
 
   Input.prototype._bindTouch = function () {
     const self = this;
-    const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-    if (!isTouch) return;
+    if (!L.isTouch) return;
     this.touchMode = true;
 
     // ---- 왼쪽 조이스틱
@@ -183,14 +182,22 @@
     holdButton('btn-attack', (v) => { self.attackHeld = v; });
     holdButton('btn-skill', (v) => { self.castHeld = v; });
 
-    const bw = document.getElementById('btn-swap-weapon');
-    const bs = document.getElementById('btn-swap-skill');
-    const bf = document.getElementById('btn-friend');
-    const bd = document.getElementById('btn-dex');
-    if (bf) bf.addEventListener('click', () => self.hooks.interact && self.hooks.interact());
-    if (bd) bd.addEventListener('click', () => self.hooks.toggleDex && self.hooks.toggleDex());
-    if (bw) bw.addEventListener('click', () => self.hooks.swapWeapon && self.hooks.swapWeapon(1));
-    if (bs) bs.addEventListener('click', () => self.hooks.swapSkill && self.hooks.swapSkill(1));
+    // ---- 한 번 누르는 것들. click 은 다른 손가락이 스틱을 잡고 있으면 오지 않으므로
+    // 손가락이 닿는 순간(touchstart)에 바로 처리한다. click 은 마우스로 누를 때를 위해 남긴다.
+    function tap(node, hook, index) {
+      if (!node) return;
+      const run = (e) => { if (self.hooks[hook]) self.hooks[hook](index); e.preventDefault(); };
+      node.addEventListener('touchstart', run, { passive: false });
+      node.addEventListener('click', run);
+    }
+    tap(document.getElementById('btn-friend'), 'interact');
+    tap(document.getElementById('interact-prompt'), 'interact');
+    tap(document.getElementById('btn-dex'), 'toggleDex');
+    // 카드를 누르면 그 무기·두루마리를 든다(hud.js 가 만든 카드 순서 = loadout.js 순서)
+    const cards = (row, hook) => Array.prototype.forEach.call(
+      document.getElementById(row).children, (card, i) => tap(card, hook, i));
+    cards('right-row', 'selectWeapon');
+    cards('left-row', 'selectSkill');
   };
 
   /** 프레임 시작에서 이동 축 계산 */

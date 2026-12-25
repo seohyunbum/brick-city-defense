@@ -199,6 +199,11 @@
     this._toastTimer = seconds || 1.8;
   };
 
+  /** 폰 카드에는 그림만 있다 — 고른 것의 이름을 잠깐 보여 준다 */
+  HUD.prototype.picked = function (def) {
+    if (L.isTouch) this.toast(def.emoji + ' ' + def.name, 0.9);
+  };
+
   HUD.prototype.hitMark = function () {
     this.dom.hitmark.classList.add('on');
     this._hitTimer = 0.12;
